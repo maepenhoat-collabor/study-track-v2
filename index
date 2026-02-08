@@ -1,0 +1,684 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Study Track - Démo</title>
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: #f5f7fa; }
+.app { display: grid; grid-template: 60px 1fr / 250px 1fr; min-height: 100vh; }
+header { grid-column: 1 / -1; background: white; box-shadow: 0 2px 4px rgba(0,0,0,0.1); display: flex; justify-content: space-between; align-items: center; padding: 0 2rem; }
+.header-left { display: flex; align-items: center; gap: 1rem; }
+.logo { width: 40px; height: 40px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); border-radius: 8px; display: flex; align-items: center; justify-content: center; color: white; font-weight: bold; }
+.greeting { font-size: 1.2rem; font-weight: 600; }
+.theme-toggle { background: none; border: none; font-size: 1.5rem; cursor: pointer; transition: transform 0.3s; }
+.theme-toggle:hover { transform: rotate(20deg); }
+aside { background: white; box-shadow: 2px 0 4px rgba(0,0,0,0.05); overflow-y: auto; }
+.nav-item { display: flex; align-items: center; gap: 0.75rem; padding: 1rem 1.5rem; text-decoration: none; color: #64748b; transition: all 0.2s; }
+.nav-item:hover { background: #f8fafc; color: #667eea; }
+.nav-item.active { background: #eef2ff; color: #667eea; border-right: 3px solid #667eea; }
+main { padding: 2rem; overflow-y: auto; }
+.page { display: none; }
+.page.active { display: block; }
+h1 { font-size: 2rem; margin-bottom: 1.5rem; color: #1e293b; }
+.dashboard-grid { display: grid; grid-template-columns: 2fr 1fr; gap: 1.5rem; }
+.card { background: white; border-radius: 12px; padding: 1.5rem; box-shadow: 0 1px 3px rgba(0,0,0,0.1); }
+.summary-item { display: flex; align-items: center; gap: 0.75rem; padding: 0.75rem; margin: 0.5rem 0; background: #f8fafc; border-radius: 8px; }
+.video-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 1rem; margin-top: 1rem; }
+.video-card { background: #f8fafc; border-radius: 8px; padding: 1rem; cursor: pointer; transition: transform 0.2s; }
+.video-card:hover { transform: translateY(-4px); box-shadow: 0 4px 12px rgba(0,0,0,0.1); }
+.video-thumbnail { width: 100%; height: 160px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); border-radius: 8px; display: flex; align-items: center; justify-content: center; color: white; font-size: 3rem; margin-bottom: 0.75rem; }
+.btn-primary { background: #667eea; color: white; border: none; padding: 0.75rem 1.5rem; border-radius: 8px; cursor: pointer; font-size: 1rem; transition: background 0.2s; }
+.btn-primary:hover { background: #5568d3; }
+.calendar { margin-top: 1rem; }
+.calendar-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; }
+.calendar-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 0.5rem; margin-top: 1rem; }
+.calendar-day { aspect-ratio: 1; display: flex; align-items: center; justify-content: center; border-radius: 6px; cursor: pointer; }
+.calendar-day:hover { background: #f1f5f9; }
+.calendar-day.today { background: #667eea; color: white; font-weight: bold; }
+.sticky-note { width: 100%; min-height: 150px; border: none; resize: vertical; background: #fef9c3; padding: 1rem; border-radius: 8px; font-family: 'Comic Sans MS', cursive; }
+.schedule-grid { overflow-x: auto; }
+.schedule-header { display: grid; grid-template-columns: 60px repeat(5, 1fr); gap: 0.5rem; margin-bottom: 0.5rem; font-weight: 600; }
+.schedule-body { display: grid; grid-template-columns: 60px repeat(5, 1fr); gap: 0.5rem; }
+.course-block { background: #667eea; color: white; padding: 0.75rem; border-radius: 6px; cursor: pointer; transition: transform 0.2s; }
+.course-block:hover { transform: scale(1.02); }
+.course-block.math { background: #3b82f6; }
+.course-block.physics { background: #8b5cf6; }
+.course-block.history { background: #ef4444; }
+.course-block.english { background: #10b981; }
+.course-block.philosophy { background: #f59e0b; }
+.homework-list { display: flex; flex-direction: column; gap: 1rem; }
+.homework-item { display: flex; gap: 1rem; background: white; padding: 1.5rem; border-radius: 8px; border-left: 4px solid #667eea; }
+.homework-item.done { opacity: 0.6; }
+.homework-item.urgent { border-left-color: #ef4444; }
+.revision-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 1.5rem; }
+.revision-card { background: white; padding: 1.5rem; border-radius: 12px; box-shadow: 0 2px 8px rgba(0,0,0,0.1); cursor: pointer; transition: transform 0.2s; }
+.revision-card:hover { transform: translateY(-4px); }
+.goal-slider { width: 100%; margin: 0.5rem 0; }
+.progress-bar { width: 100%; height: 8px; background: #e2e8f0; border-radius: 4px; overflow: hidden; margin: 0.5rem 0; }
+.progress-fill { height: 100%; background: #667eea; transition: width 0.3s; }
+.chat-container { max-width: 900px; margin: 0 auto; height: calc(100vh - 140px); display: flex; flex-direction: column; background: white; border-radius: 12px; box-shadow: 0 2px 8px rgba(0,0,0,0.1); }
+.chat-messages { flex: 1; overflow-y: auto; padding: 1.5rem; }
+.message { display: flex; gap: 1rem; margin-bottom: 1.5rem; }
+.message.user { flex-direction: row-reverse; }
+.message-avatar { width: 40px; height: 40px; border-radius: 50%; background: #667eea; color: white; display: flex; align-items: center; justify-content: center; font-weight: bold; flex-shrink: 0; }
+.message-content { background: #f1f5f9; padding: 1rem; border-radius: 12px; max-width: 70%; }
+.message.user .message-content { background: #667eea; color: white; }
+.chat-input-container { padding: 1.5rem; border-top: 1px solid #e2e8f0; }
+.chat-input-wrapper { display: flex; gap: 0.5rem; align-items: center; }
+.chat-btn { background: none; border: none; font-size: 1.5rem; cursor: pointer; padding: 0.5rem; }
+.chat-input { flex: 1; border: 1px solid #e2e8f0; border-radius: 8px; padding: 0.75rem; font-size: 1rem; }
+.chat-send-btn { background: #667eea; color: white; border: none; padding: 0.75rem 1.5rem; border-radius: 8px; cursor: pointer; font-size: 1.2rem; }
+.chat-widget { position: fixed; bottom: 2rem; right: 2rem; width: 60px; height: 60px; background: #667eea; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 1.5rem; color: white; cursor: pointer; box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4); transition: transform 0.2s; }
+.chat-widget:hover { transform: scale(1.1); }
+.modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.5); z-index: 1000; align-items: center; justify-content: center; }
+.modal.active { display: flex; }
+.modal-content { background: white; border-radius: 12px; padding: 2rem; max-width: 600px; width: 90%; max-height: 80vh; overflow-y: auto; position: relative; }
+.modal-close { position: absolute; top: 1rem; right: 1rem; background: none; border: none; font-size: 1.5rem; cursor: pointer; }
+.tabs { display: flex; gap: 0.5rem; margin-bottom: 1.5rem; border-bottom: 2px solid #e2e8f0; }
+.tab-btn { background: none; border: none; padding: 0.75rem 1.5rem; cursor: pointer; color: #64748b; border-bottom: 2px solid transparent; margin-bottom: -2px; transition: all 0.2s; }
+.tab-btn.active { color: #667eea; border-bottom-color: #667eea; font-weight: 600; }
+.tab-content { display: none; }
+.tab-content.active { display: block; }
+.hidden { display: none !important; }
+.dev-message { text-align: center; padding: 4rem 2rem; }
+.dev-icon { font-size: 4rem; margin-bottom: 1rem; }
+.dev-banner { background: #fef3c7; border: 2px solid #f59e0b; border-radius: 8px; padding: 1rem; margin: 1.5rem 0; }
+.dev-features { text-align: left; max-width: 500px; margin: 2rem auto; }
+.dev-features ul { list-style: none; }
+.dev-features li { padding: 0.5rem 0; }
+body.dark-mode { background: #0f172a; color: #e2e8f0; }
+body.dark-mode .card, body.dark-mode header, body.dark-mode aside, body.dark-mode .chat-container { background: #1e293b; }
+body.dark-mode .nav-item { color: #94a3b8; }
+body.dark-mode .nav-item.active { background: #334155; color: #818cf8; }
+@media (max-width: 768px) {
+.app { grid-template: 60px 1fr / 1fr; }
+aside { display: none; }
+.dashboard-grid { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body class="light-mode">
+<div class="app">
+<header>
+<div class="header-left">
+<div class="logo">ST</div>
+<div>
+<div class="greeting" id="greeting">Bonjour</div>
+<div style="font-size: 0.9rem; color: #64748b;">Terminale - Spé Maths/Physique</div>
+</div>
+</div>
+<button class="theme-toggle" onclick="toggleTheme()" id="theme-btn">☀️</button>
+</header>
+
+<aside>
+<nav>
+<a href="#" class="nav-item active" onclick="showPage('dashboard')"><span>📊</span> Tableau de bord</a>
+<a href="#" class="nav-item" onclick="showPage('schedule')"><span>📅</span> Emploi du temps</a>
+<a href="#" class="nav-item" onclick="showPage('homework')"><span>📝</span> Cahier de textes</a>
+<a href="#" class="nav-item" onclick="showPage('revision')"><span>🎯</span> Objectifs de révision</a>
+<a href="#" class="nav-item" onclick="showPage('memorization')"><span>🧠</span> Mémorisation</a>
+<a href="#" class="nav-item" onclick="showPage('resources')"><span>📚</span> Ressources</a>
+<a href="#" class="nav-item" onclick="showPage('planner')"><span>🗓️</span> Planificateur</a>
+<a href="#" class="nav-item" onclick="showPage('exams')"><span>🎓</span> Examens & Concours</a>
+<a href="#" class="nav-item" onclick="showPage('news')"><span>📰</span> Journaux</a>
+<a href="#" class="nav-item" onclick="showPage('podcasts')"><span>🎙️</span> Podcasts</a>
+<a href="#" class="nav-item" onclick="showPage('chat')"><span>💬</span> My Study</a>
+<a href="#" class="nav-item" onclick="showPage('parents')"><span>👨‍👩‍👧</span> Espace Parents</a>
+<a href="#" class="nav-item" onclick="showPage('settings')"><span>⚙️</span> Paramètres</a>
+</nav>
+</aside>
+
+<main>
+<div id="dashboard" class="page active">
+<h1>Tableau de bord</h1>
+<div class="dashboard-grid">
+<div>
+<div class="card">
+<h2 style="margin-bottom: 1rem;">Résumé du jour</h2>
+<div class="summary-item"><span>📝</span> 3 devoirs à rendre cette semaine</div>
+<div class="summary-item"><span>📊</span> Prochain contrôle : Maths - Vendredi 14 février</div>
+<div class="summary-item"><span>🎯</span> Objectif en cours : 17/20 en Physique</div>
+</div>
+<div class="card" style="margin-top: 1.5rem;">
+<h2 style="margin-bottom: 1rem;">Suggestions pour toi</h2>
+<div class="video-grid">
+<div class="video-card">
+<div class="video-thumbnail">▶</div>
+<h4>Les dérivées - Méthode complète</h4>
+<p style="color: #64748b; font-size: 0.9rem;">Yvan Monka</p>
+<p style="font-size: 0.85rem; margin-top: 0.5rem; color: #667eea;">Cette vidéo pourrait t'aider pour ton contrôle de maths</p>
+</div>
+<div class="video-card">
+<div class="video-thumbnail">▶</div>
+<h4>La Révolution française</h4>
+<p style="color: #64748b; font-size: 0.9rem;">Nota Bene</p>
+<p style="font-size: 0.85rem; margin-top: 0.5rem; color: #667eea;">En lien avec ton chapitre d'histoire actuel</p>
+</div>
+</div>
+</div>
+</div>
+<div>
+<div class="card">
+<h3>Calendrier</h3>
+<div class="calendar">
+<div class="calendar-header">
+<button>‹</button>
+<span style="font-weight: 600;">Février 2026</span>
+<button>›</button>
+</div>
+<div style="display: grid; grid-template-columns: repeat(7, 1fr); gap: 0.5rem; margin-bottom: 0.5rem; font-size: 0.85rem; font-weight: 600; text-align: center;">
+<span>L</span><span>M</span><span>M</span><span>J</span><span>V</span><span>S</span><span>D</span>
+</div>
+<div class="calendar-grid">
+<div class="calendar-day" style="opacity: 0.4;">31</div>
+<div class="calendar-day">1</div>
+<div class="calendar-day">2</div>
+<div class="calendar-day">3</div>
+<div class="calendar-day">4</div>
+<div class="calendar-day">5</div>
+<div class="calendar-day">6</div>
+<div class="calendar-day">7</div>
+<div class="calendar-day today">8</div>
+<div class="calendar-day">9</div>
+<div class="calendar-day" style="background: #fecaca;">10</div>
+<div class="calendar-day">11</div>
+<div class="calendar-day">12</div>
+<div class="calendar-day">13</div>
+<div class="calendar-day" style="background: #fef3c7;">14</div>
+<div class="calendar-day">15</div>
+<div class="calendar-day">16</div>
+<div class="calendar-day">17</div>
+<div class="calendar-day">18</div>
+<div class="calendar-day">19</div>
+<div class="calendar-day">20</div>
+<div class="calendar-day">21</div>
+<div class="calendar-day">22</div>
+<div class="calendar-day">23</div>
+<div class="calendar-day">24</div>
+<div class="calendar-day">25</div>
+<div class="calendar-day">26</div>
+<div class="calendar-day">27</div>
+<div class="calendar-day">28</div>
+<div class="calendar-day" style="opacity: 0.4;">1</div>
+<div class="calendar-day" style="opacity: 0.4;">2</div>
+</div>
+</div>
+</div>
+<div class="card" style="margin-top: 1.5rem;">
+<h3>Notes rapides</h3>
+<textarea class="sticky-note" placeholder="Écris tes notes ici...">Réviser chapitre 5 de physique
+Demander exercices supplémentaires en maths
+Finir dissertation d'histoire pour jeudi</textarea>
+</div>
+</div>
+</div>
+</div>
+
+<div id="schedule" class="page">
+<h1>Emploi du temps</h1>
+<div class="card">
+<div class="schedule-grid">
+<div class="schedule-header">
+<div></div>
+<div>Lundi</div>
+<div>Mardi</div>
+<div>Mercredi</div>
+<div>Jeudi</div>
+<div>Vendredi</div>
+</div>
+<div class="schedule-body" style="min-height: 400px;">
+<div style="padding: 0.5rem; font-weight: 600;">8h00</div>
+<div></div>
+<div class="course-block math" onclick="showCourseModal('Mathématiques', 'M. Dupont', 'A204')">
+<div style="font-weight: 600;">Mathématiques</div>
+<div style="font-size: 0.85rem; opacity: 0.9;">Salle A204</div>
+</div>
+<div></div>
+<div class="course-block physics" onclick="showCourseModal('Physique-Chimie', 'Mme Martin', 'B102')">
+<div style="font-weight: 600;">Physique</div>
+<div style="font-size: 0.85rem; opacity: 0.9;">Salle B102</div>
+</div>
+<div></div>
+<div style="padding: 0.5rem; font-weight: 600;">10h15</div>
+<div class="course-block history" onclick="showCourseModal('Histoire-Géo', 'M. Bernard', 'C301')">
+<div style="font-weight: 600;">Histoire</div>
+<div style="font-size: 0.85rem; opacity: 0.9;">Salle C301</div>
+</div>
+<div class="course-block english" onclick="showCourseModal('Anglais', 'Mme Smith', 'D205')">
+<div style="font-weight: 600;">Anglais</div>
+<div style="font-size: 0.85rem; opacity: 0.9;">Salle D205</div>
+</div>
+<div></div>
+<div class="course-block math" onclick="showCourseModal('Mathématiques', 'M. Dupont', 'A204')">
+<div style="font-weight: 600;">Mathématiques</div>
+<div style="font-size: 0.85rem; opacity: 0.9;">Salle A204</div>
+</div>
+<div class="course-block philosophy" onclick="showCourseModal('Philosophie', 'M. Rousseau', 'E101')">
+<div style="font-weight: 600;">Philosophie</div>
+<div style="font-size: 0.85rem; opacity: 0.9;">Salle E101</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+
+<div id="homework" class="page">
+<h1>Cahier de textes</h1>
+<p style="margin-bottom: 1.5rem; color: #64748b;">5 devoirs terminés sur 8 cette semaine</p>
+<div class="homework-list">
+<div class="homework-item">
+<input type="checkbox" onchange="this.parentElement.classList.toggle('done')">
+<div style="flex: 1;">
+<div style="display: flex; justify-content: space-between; margin-bottom: 0.5rem;">
+<span style="background: #dbeafe; color: #3b82f6; padding: 0.25rem 0.75rem; border-radius: 4px; font-size: 0.85rem; font-weight: 600;">Mathématiques</span>
+<span style="color: #64748b;">Pour le 10/02</span>
+</div>
+<div style="font-weight: 600; margin-bottom: 0.5rem;">Exercices 45 à 52 page 127 - Dérivées</div>
+<div style="color: #64748b; font-size: 0.9rem;">Faire tous les exercices sur les dérivées. Rédiger les démonstrations complètes.</div>
+<div style="color: #64748b; font-size: 0.85rem; margin-top: 0.5rem;">⏱️ Temps estimé : 45 min</div>
+</div>
+</div>
+<div class="homework-item done">
+<input type="checkbox" checked onchange="this.parentElement.classList.toggle('done')">
+<div style="flex: 1;">
+<div style="display: flex; justify-content: space-between; margin-bottom: 0.5rem;">
+<span style="background: #e9d5ff; color: #8b5cf6; padding: 0.25rem 0.75rem; border-radius: 4px; font-size: 0.85rem; font-weight: 600;">Physique</span>
+<span style="color: #64748b;">Pour le 09/02</span>
+</div>
+<div style="font-weight: 600; margin-bottom: 0.5rem;">TP à finir : Circuits électriques</div>
+<div style="color: #64748b; font-size: 0.9rem;">Compléter le compte-rendu du TP sur les lois de Kirchhoff.</div>
+<div style="color: #64748b; font-size: 0.85rem; margin-top: 0.5rem;">⏱️ Temps estimé : 30 min</div>
+</div>
+</div>
+<div class="homework-item urgent">
+<input type="checkbox" onchange="this.parentElement.classList.toggle('done')">
+<div style="flex: 1;">
+<div style="display: flex; justify-content: space-between; margin-bottom: 0.5rem;">
+<span style="background: #fecaca; color: #ef4444; padding: 0.25rem 0.75rem; border-radius: 4px; font-size: 0.85rem; font-weight: 600;">Histoire</span>
+<span style="color: #ef4444; font-weight: 600;">Pour demain !</span>
+</div>
+<div style="font-weight: 600; margin-bottom: 0.5rem;">Dissertation : La Révolution française</div>
+<div style="color: #64748b; font-size: 0.9rem;">Sujet : "En quoi la Révolution française marque-t-elle une rupture fondamentale ?" Minimum 4 pages.</div>
+<div style="color: #64748b; font-size: 0.85rem; margin-top: 0.5rem;">⏱️ Temps estimé : 2h</div>
+</div>
+</div>
+</div>
+</div>
+
+<div id="revision" class="page">
+<h1>Objectifs de révision</h1>
+<button class="btn-primary" style="margin-bottom: 1.5rem;" onclick="alert('Ajouter un objectif')">+ Ajouter un objectif</button>
+<div class="revision-grid">
+<div class="revision-card" onclick="showRevisionModal()">
+<div style="display: flex; justify-content: space-between; margin-bottom: 1rem;">
+<span style="background: #dbeafe; color: #3b82f6; padding: 0.25rem 0.75rem; border-radius: 4px; font-size: 0.85rem; font-weight: 600;">Mathématiques</span>
+<span style="color: #64748b;">14 février 2026</span>
+</div>
+<h3 style="margin-bottom: 0.5rem;">Contrôle : Dérivées et primitives</h3>
+<div style="color: #64748b; font-size: 0.9rem; margin-bottom: 1rem;">Chapitres 8 et 9</div>
+<div style="margin-bottom: 0.5rem;">
+<label>Objectif : <strong id="goal-value">17/20</strong></label>
+<input type="range" min="0" max="20" value="17" class="goal-slider" oninput="document.getElementById('goal-value').textContent = this.value + '/20'">
+</div>
+<div class="progress-bar">
+<div class="progress-fill" style="width: 65%"></div>
+</div>
+<span style="font-size: 0.9rem; color: #64748b;">65% complété</span>
+<div style="color: #64748b; font-size: 0.85rem; margin-top: 0.5rem;">⏱️ Temps estimé : 6h restantes</div>
+</div>
+<div class="revision-card">
+<div style="display: flex; justify-content: space-between; margin-bottom: 1rem;">
+<span style="background: #e9d5ff; color: #8b5cf6; padding: 0.25rem 0.75rem; border-radius: 4px; font-size: 0.85rem; font-weight: 600;">Physique-Chimie</span>
+<span style="color: #64748b;">18 février 2026</span>
+</div>
+<h3 style="margin-bottom: 0.5rem;">Contrôle : Électricité</h3>
+<div style="color: #64748b; font-size: 0.9rem; margin-bottom: 1rem;">Lois de Kirchhoff, circuits RC</div>
+<div style="margin-bottom: 0.5rem;">
+<label>Objectif : <strong>15/20</strong></label>
+<input type="range" min="0" max="20" value="15" class="goal-slider">
+</div>
+<div class="progress-bar">
+<div class="progress-fill" style="width: 40%"></div>
+</div>
+<span style="font-size: 0.9rem; color: #64748b;">40% complété</span>
+<div style="color: #64748b; font-size: 0.85rem; margin-top: 0.5rem;">⏱️ Temps estimé : 8h restantes</div>
+</div>
+</div>
+</div>
+
+<div id="memorization" class="page">
+<h1>Techniques de mémorisation</h1>
+<div class="tabs">
+<button class="tab-btn active" onclick="showTab('flash')">Flashcards</button>
+<button class="tab-btn" onclick="showTab('quiz')">Quiz</button>
+<button class="tab-btn" onclick="showTab('methods')">Méthodes</button>
+</div>
+<div id="flash-tab" class="tab-content active">
+<div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 1rem; margin-top: 1rem;">
+<div class="card" style="cursor: pointer;" onclick="alert('Lancement session flashcards Maths')">
+<div style="background: #dbeafe; color: #3b82f6; padding: 0.5rem; border-radius: 6px; font-weight: 600; margin-bottom: 0.75rem;">Mathématiques</div>
+<div style="font-weight: 600; margin-bottom: 0.5rem;">Formules de dérivées</div>
+<div style="color: #64748b; font-size: 0.9rem;">24 cartes • 8 à revoir</div>
+</div>
+<div class="card" style="cursor: pointer;" onclick="alert('Lancement session flashcards Physique')">
+<div style="background: #e9d5ff; color: #8b5cf6; padding: 0.5rem; border-radius: 6px; font-weight: 600; margin-bottom: 0.75rem;">Physique</div>
+<div style="font-weight: 600; margin-bottom: 0.5rem;">Lois de l'électricité</div>
+<div style="color: #64748b; font-size: 0.9rem;">18 cartes • 3 à revoir</div>
+</div>
+</div>
+</div>
+<div id="quiz-tab" class="tab-content">
+<p style="margin-bottom: 1rem;">Testez vos connaissances avec des quiz adaptatifs</p>
+<button class="btn-primary">Démarrer un quiz</button>
+</div>
+<div id="methods-tab" class="tab-content">
+<div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 1rem;">
+<div class="card">
+<h3 style="margin-bottom: 0.5rem;">🎓 Méthode Feynman</h3>
+<p style="font-size: 0.9rem; color: #64748b;">Expliquez simplement pour mieux comprendre</p>
+</div>
+<div class="card">
+<h3 style="margin-bottom: 0.5rem;">🧠 Mind Mapping</h3>
+<p style="font-size: 0.9rem; color: #64748b;">Créez des cartes mentales visuelles</p>
+</div>
+</div>
+</div>
+</div>
+
+<div id="resources" class="page">
+<h1>Bibliothèque de ressources</h1>
+<div class="card">
+<input type="text" placeholder="Rechercher des ressources..." style="width: 100%; padding: 0.75rem; border: 1px solid #e2e8f0; border-radius: 8px; margin-bottom: 1.5rem;">
+<div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 1.5rem;">
+<div style="border: 1px solid #e2e8f0; border-radius: 8px; padding: 1.5rem;">
+<div style="width: 50px; height: 50px; background: #dbeafe; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 1.5rem; margin-bottom: 1rem;">📐</div>
+<h3 style="margin-bottom: 0.5rem;">Dérivées et primitives</h3>
+<p style="color: #64748b; font-size: 0.9rem; margin-bottom: 0.5rem;">Mathématiques - Terminale</p>
+<p style="color: #64748b; font-size: 0.85rem;">Fiche complète avec formules et exemples</p>
+</div>
+<div style="border: 1px solid #e2e8f0; border-radius: 8px; padding: 1.5rem;">
+<div style="width: 50px; height: 50px; background: #e9d5ff; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 1.5rem; margin-bottom: 1rem;">⚡</div>
+<h3 style="margin-bottom: 0.5rem;">Lois de l'électricité</h3>
+<p style="color: #64748b; font-size: 0.9rem; margin-bottom: 0.5rem;">Physique - Terminale</p>
+<p style="color: #64748b; font-size: 0.85rem;">Lois de Kirchhoff avec schémas</p>
+</div>
+</div>
+</div>
+</div>
+
+<div id="planner" class="page">
+<h1>Planificateur intelligent</h1>
+<div class="card">
+<div style="text-align: center; padding: 3rem;">
+<p style="font-size: 1.2rem; color: #64748b; margin-bottom: 1rem;">60% du planning complété aujourd'hui</p>
+<p style="font-size: 0.9rem; color: #64748b;">My Study a généré un planning optimal pour toi</p>
+<button class="btn-primary" style="margin-top: 1.5rem;">Voir mon planning</button>
+</div>
+</div>
+</div>
+
+<div id="exams" class="page">
+<h1>Examens & Concours</h1>
+<button class="btn-primary" style="margin-bottom: 1.5rem;" onclick="alert('Questionnaire d\'ajout d\'examen')">+ Ajouter un examen/concours</button>
+<div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(350px, 1fr)); gap: 1.5rem;">
+<div class="card">
+<div style="display: flex; justify-content: space-between; margin-bottom: 1rem;">
+<h3>🎓 Baccalauréat 2026</h3>
+<span style="background: #fef3c7; padding: 0.5rem 1rem; border-radius: 6px; font-weight: 600;">J-120</span>
+</div>
+<div style="color: #64748b; margin-bottom: 1rem;">Spé Maths • Spé Physique-Chimie</div>
+<div class="progress-bar">
+<div class="progress-fill" style="width: 45%"></div>
+</div>
+<span style="font-size: 0.9rem; color: #64748b;">45% du programme couvert</span>
+</div>
+<div class="card">
+<div style="display: flex; justify-content: space-between; margin-bottom: 1rem;">
+<h3>🚀 Concours Avenir 2026</h3>
+<span style="background: #fecaca; padding: 0.5rem 1rem; border-radius: 6px; font-weight: 600;">J-95</span>
+</div>
+<div style="color: #64748b; margin-bottom: 1rem;">Maths • Physique • Anglais</div>
+<div class="progress-bar">
+<div class="progress-fill" style="width: 30%"></div>
+</div>
+<span style="font-size: 0.9rem; color: #64748b;">30% de la préparation</span>
+</div>
+</div>
+</div>
+
+<div id="news" class="page">
+<h1>Actualités</h1>
+<div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(350px, 1fr)); gap: 1.5rem;">
+<div class="card">
+<div style="width: 100%; height: 180px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); border-radius: 8px; margin-bottom: 1rem;"></div>
+<span style="background: #dbeafe; color: #3b82f6; padding: 0.25rem 0.75rem; border-radius: 4px; font-size: 0.85rem; font-weight: 600;">Sciences</span>
+<h3 style="margin: 0.75rem 0 0.5rem;">Découverte majeure en physique quantique</h3>
+<p style="color: #64748b; font-size: 0.85rem; margin-bottom: 0.5rem;">Le Monde • Il y a 2h</p>
+<p style="color: #64748b; font-size: 0.9rem;">Des chercheurs annoncent une avancée significative...</p>
+</div>
+<div class="card">
+<div style="width: 100%; height: 180px; background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%); border-radius: 8px; margin-bottom: 1rem;"></div>
+<span style="background: #fef3c7; color: #f59e0b; padding: 0.25rem 0.75rem; border-radius: 4px; font-size: 0.85rem; font-weight: 600;">Éducation</span>
+<h3 style="margin: 0.75rem 0 0.5rem;">Réforme du baccalauréat 2027</h3>
+<p style="color: #64748b; font-size: 0.85rem; margin-bottom: 0.5rem;">L'Étudiant • Il y a 5h</p>
+<p style="color: #64748b; font-size: 0.9rem;">Le ministère annonce plusieurs changements...</p>
+</div>
+</div>
+</div>
+
+<div id="podcasts" class="page">
+<h1>Podcasts recommandés</h1>
+<div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 1.5rem;">
+<div class="card" style="cursor: pointer;">
+<div style="width: 100%; height: 180px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); border-radius: 8px; display: flex; align-items: center; justify-content: center; color: white; font-size: 3rem; margin-bottom: 1rem;">▶</div>
+<h3 style="margin-bottom: 0.5rem;">Les dérivées expliquées</h3>
+<p style="color: #64748b; font-size: 0.9rem; margin-bottom: 0.5rem;">Yvan Monka • 42:18</p>
+<p style="font-size: 0.85rem; color: #667eea;">Ce podcast pourrait t'aider pour ton contrôle de maths</p>
+</div>
+<div class="card" style="cursor: pointer;">
+<div style="width: 100%; height: 180px; background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%); border-radius: 8px; display: flex; align-items: center; justify-content: center; color: white; font-size: 3rem; margin-bottom: 1rem;">▶</div>
+<h3 style="margin-bottom: 0.5rem;">La Révolution française</h3>
+<p style="color: #64748b; font-size: 0.9rem; margin-bottom: 0.5rem;">Nota Bene • 38:52</p>
+<p style="font-size: 0.85rem; color: #667eea;">En lien avec ta dissertation d'histoire</p>
+</div>
+</div>
+</div>
+
+<div id="chat" class="page">
+<div class="chat-container">
+<div style="padding: 1.5rem; border-bottom: 1px solid #e2e8f0;">
+<h2>My Study</h2>
+<p style="color: #64748b;">Ton assistant IA personnel</p>
+</div>
+<div class="chat-messages" id="messages">
+<div class="message">
+<div class="message-avatar">MS</div>
+<div class="message-content">
+<p>Salut Alexandre ! Je suis My Study, ton assistant IA. Comment puis-je t'aider aujourd'hui ?</p>
+</div>
+</div>
+</div>
+<div class="chat-input-container">
+<div class="chat-input-wrapper">
+<button class="chat-btn" onclick="triggerFileInput()" title="Joindre fichier">📎</button>
+<button class="chat-btn" onclick="triggerCamera()" title="Prendre photo">📷</button>
+<button class="chat-btn" onclick="triggerVoice()" title="Commande vocale">🎤</button>
+<input type="file" id="file-input" style="display:none;">
+<input type="text" class="chat-input" id="chat-input" placeholder="Pose une question à My Study..." onkeypress="if(event.key==='Enter') sendMessage()">
+<button class="chat-send-btn" onclick="sendMessage()">➤</button>
+</div>
+</div>
+</div>
+</div>
+
+<div id="parents" class="page">
+<div class="dev-message">
+<div class="dev-icon">👨‍👩‍👧</div>
+<h1>Espace Parents</h1>
+<div class="dev-banner">
+<p>Cette fonctionnalité est actuellement <strong>en développement</strong>.</p>
+</div>
+<div class="dev-features">
+<p>Elle permettra bientôt aux parents de :</p>
+<ul>
+<li>• Recevoir des rapports hebdomadaires de progression</li>
+<li>• Consulter les statistiques de travail</li>
+<li>• Voir les devoirs à rendre et contrôles à venir</li>
+<li>• Suivre l'évolution des notes</li>
+</ul>
+</div>
+<p style="color: #64748b; margin-top: 2rem;">Restez connectés pour la mise à jour !</p>
+</div>
+</div>
+
+<div id="settings" class="page">
+<h1>Paramètres</h1>
+<div class="card">
+<div class="tabs">
+<button class="tab-btn active" onclick="showTab('profile')">Profil</button>
+<button class="tab-btn" onclick="showTab('appearance')">Apparence</button>
+<button class="tab-btn" onclick="showTab('offline')">Mode hors ligne</button>
+</div>
+<div id="profile-tab" class="tab-content active" style="padding-top: 1rem;">
+<div style="margin-bottom: 1rem;">
+<label style="display: block; margin-bottom: 0.5rem; font-weight: 600;">Prénom</label>
+<input type="text" value="Alexandre" style="width: 100%; padding: 0.75rem; border: 1px solid #e2e8f0; border-radius: 8px;">
+</div>
+<div style="margin-bottom: 1rem;">
+<label style="display: block; margin-bottom: 0.5rem; font-weight: 600;">Classe</label>
+<input type="text" value="Terminale" style="width: 100%; padding: 0.75rem; border: 1px solid #e2e8f0; border-radius: 8px;">
+</div>
+<button class="btn-primary">Enregistrer</button>
+</div>
+<div id="appearance-tab" class="tab-content" style="padding-top: 1rem;">
+<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+<label style="font-weight: 600;">Mode sombre</label>
+<button class="btn-primary" onclick="toggleTheme()">Basculer</button>
+</div>
+</div>
+<div id="offline-tab" class="tab-content" style="padding-top: 1rem;">
+<p style="color: #64748b;">Synchronisez votre contenu pour y accéder hors ligne</p>
+<button class="btn-primary" style="margin-top: 1rem;">Synchroniser maintenant</button>
+</div>
+</div>
+</div>
+</main>
+</div>
+
+<div class="chat-widget" onclick="alert('Widget My Study : Pose une question rapide !')">💬</div>
+
+<div id="course-modal" class="modal">
+<div class="modal-content">
+<button class="modal-close" onclick="closeModal('course-modal')">✕</button>
+<h2 id="modal-course-name">Mathématiques</h2>
+<div style="margin-top: 1.5rem;">
+<p style="margin-bottom: 0.5rem;"><strong>Professeur :</strong> <span id="modal-teacher">M. Dupont</span></p>
+<p style="margin-bottom: 0.5rem;"><strong>Salle :</strong> <span id="modal-room">A204</span></p>
+<p style="margin-bottom: 0.5rem;"><strong>Horaire :</strong> 10h15 - 11h15</p>
+<p style="margin-bottom: 0.5rem;"><strong>Contenu :</strong> Dérivées et primitives</p>
+</div>
+</div>
+</div>
+
+<div id="revision-modal" class="modal">
+<div class="modal-content">
+<button class="modal-close" onclick="closeModal('revision-modal')">✕</button>
+<h2>Détails de révision</h2>
+<div class="tabs" style="margin-top: 1.5rem;">
+<button class="tab-btn active" onclick="showTab('exercises')">Exercices</button>
+<button class="tab-btn" onclick="showTab('videos')">Vidéos</button>
+<button class="tab-btn" onclick="showTab('progress')">Progression</button>
+</div>
+<div id="exercises-tab" class="tab-content active" style="margin-top: 1rem;">
+<p>Exercices générés par My Study adaptés à ton niveau</p>
+</div>
+<div id="videos-tab" class="tab-content" style="margin-top: 1rem;">
+<p>Vidéos recommandées pour ce chapitre</p>
+</div>
+<div id="progress-tab" class="tab-content" style="margin-top: 1rem;">
+<p>Ta progression détaillée</p>
+</div>
+</div>
+</div>
+
+<script>
+const greeting = () => {
+const hour = new Date().getHours();
+const greetingEl = document.getElementById('greeting');
+if (hour < 12) greetingEl.textContent = 'Bonjour';
+else if (hour < 18) greetingEl.textContent = 'Bon après-midi';
+else greetingEl.textContent = 'Bonsoir';
+};
+greeting();
+
+const showPage = (pageId) => {
+document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+document.getElementById(pageId).classList.add('active');
+event.target.closest('.nav-item').classList.add('active');
+};
+
+const toggleTheme = () => {
+document.body.classList.toggle('dark-mode');
+const btn = document.getElementById('theme-btn');
+btn.textContent = document.body.classList.contains('dark-mode') ? '🌙' : '☀️';
+};
+
+const showTab = (tabId) => {
+const parent = event.target.closest('.tabs').parentElement;
+parent.querySelectorAll('.tab-btn').forEach(t => t.classList.remove('active'));
+parent.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+event.target.classList.add('active');
+parent.querySelector(`#${tabId}-tab`).classList.add('active');
+};
+
+const showCourseModal = (course, teacher, room) => {
+document.getElementById('modal-course-name').textContent = course;
+document.getElementById('modal-teacher').textContent = teacher;
+document.getElementById('modal-room').textContent = room;
+document.getElementById('course-modal').classList.add('active');
+};
+
+const showRevisionModal = () => {
+document.getElementById('revision-modal').classList.add('active');
+};
+
+const closeModal = (modalId) => {
+document.getElementById(modalId).classList.remove('active');
+};
+
+document.querySelectorAll('.modal').forEach(modal => {
+modal.addEventListener('click', (e) => {
+if (e.target === modal) closeModal(modal.id);
+});
+});
+
+const sendMessage = () => {
+const input = document.getElementById('chat-input');
+const msg = input.value.trim();
+if (!msg) return;
+const messages = document.getElementById('messages');
+messages.innerHTML += `<div class="message user"><div class="message-content"><p>${msg}</p></div></div>`;
+input.value = '';
+setTimeout(() => {
+messages.innerHTML += `<div class="message"><div class="message-avatar">MS</div><div class="message-content"><p>Alexandre, je suis là pour t'aider ! Voici ma réponse à "${msg}"...</p></div></div>`;
+messages.scrollTop = messages.scrollHeight;
+}, 1000);
+messages.scrollTop = messages.scrollHeight;
+};
+
+const triggerFileInput = () => document.getElementById('file-input').click();
+const triggerCamera = () => alert('📷 Fonctionnalité caméra : Prendre une photo pour poser une question à My Study');
+const triggerVoice = () => alert('🎤 Fonctionnalité vocale : Parler à My Study');
+
+document.getElementById('file-input').addEventListener('change', (e) => {
+if (e.target.files.length > 0) {
+const fileName = e.target.files[0].name;
+alert(`📎 Fichier sélectionné : ${fileName}\nMy Study va analyser ce fichier...`);
+}
+});
+</script>
+</body>
+</html>
